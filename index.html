@@ -1,0 +1,1773 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>El sonido de las cantantes urbanas</title>
+
+    <style>
+
+        /* =====================================================
+           ESTILOS GENERALES
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+
+            background:
+                radial-gradient(circle at top left, #5d2479, transparent 35%),
+                radial-gradient(circle at bottom right, #1b6ca8, transparent 35%),
+                linear-gradient(135deg, #12001f, #21002e, #080014);
+
+            color: white;
+        }
+
+        .contenedor {
+            width: 95%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 0 50px;
+        }
+
+        /* =====================================================
+           ENCABEZADO
+        ===================================================== */
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+
+            background: linear-gradient(
+                90deg,
+                #ff4da6,
+                #b66cff,
+                #4ddcff
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: #ddd;
+            font-size: 1.1rem;
+        }
+
+        /* =====================================================
+           BOTONES DE NAVEGACIÓN
+        ===================================================== */
+
+        .menu {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .boton-menu {
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+
+            background: #332044;
+            color: white;
+
+            font-size: 1rem;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+        .boton-menu:hover {
+            transform: translateY(-3px);
+            background: #57316f;
+        }
+
+        .boton-menu.activo {
+            background: linear-gradient(
+                135deg,
+                #ff3c9d,
+                #7d4dff
+            );
+        }
+
+        /* =====================================================
+           PANTALLAS
+        ===================================================== */
+
+        .pantalla {
+            display: none;
+        }
+
+        .pantalla.activa {
+            display: block;
+        }
+
+        .panel {
+            background: rgba(25, 15, 42, 0.92);
+
+            border: 1px solid rgba(255,255,255,0.1);
+
+            border-radius: 25px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .panel h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .descripcion {
+            text-align: center;
+            color: #cfc5da;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           TARJETAS DE CANTANTES
+        ===================================================== */
+
+        .grid-cantantes {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 20px;
+        }
+
+        .tarjeta {
+            border: 3px solid transparent;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            background: #291b3b;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.25s,
+                border 0.25s,
+                box-shadow 0.25s;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-7px);
+
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .tarjeta img {
+            width: 100%;
+
+            height: 230px;
+
+            object-fit: cover;
+
+            display: block;
+
+            background: #171020;
+        }
+
+        .informacion {
+            padding: 15px;
+
+            text-align: center;
+        }
+
+        .informacion h3 {
+            font-size: 1.3rem;
+
+            margin-bottom: 5px;
+        }
+
+        .informacion p {
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+
+        /* =====================================================
+           TARJETA REPRODUCIENDO
+        ===================================================== */
+
+        .tarjeta.reproduciendo {
+            border-color: #ff4da6;
+
+            box-shadow:
+                0 0 25px rgba(255,77,166,0.5);
+        }
+
+        /* =====================================================
+           BOTONES
+        ===================================================== */
+
+        .controles {
+            display: flex;
+
+            justify-content: center;
+
+            gap: 15px;
+
+            flex-wrap: wrap;
+
+            margin-top: 25px;
+        }
+
+        .boton {
+            border: none;
+
+            border-radius: 15px;
+
+            padding: 13px 22px;
+
+            background: #38244d;
+
+            color: white;
+
+            font-size: 1rem;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.25s;
+        }
+
+        .boton:hover {
+            transform: translateY(-2px);
+
+            background: #4f3268;
+        }
+
+        .boton-principal {
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff3c9d,
+                    #754cff
+                );
+        }
+
+        .boton:disabled {
+            opacity: 0.4;
+
+            cursor: not-allowed;
+
+            transform: none;
+        }
+
+        /* =====================================================
+           JUEGO
+        ===================================================== */
+
+        .marcador {
+            text-align: center;
+
+            color: #d4c9df;
+
+            font-size: 1.1rem;
+
+            margin-bottom: 10px;
+        }
+
+        .temporizador {
+            text-align: center;
+
+            font-size: 6rem;
+
+            font-weight: 900;
+
+            line-height: 1;
+
+            color: #ff4da6;
+
+            margin: 15px 0;
+        }
+
+        .temporizador.warning {
+            color: #ffc04d;
+        }
+
+        .temporizador.peligro {
+            color: #ff4d64;
+
+            animation: pulsar 0.5s infinite alternate;
+        }
+
+        @keyframes pulsar {
+
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.1);
+            }
+
+        }
+
+        .mensaje {
+            min-height: 40px;
+
+            text-align: center;
+
+            font-size: 1.3rem;
+
+            font-weight: bold;
+
+            margin: 15px 0;
+        }
+
+        .mensaje.correcto {
+            color: #38e69a;
+        }
+
+        .mensaje.incorrecto {
+            color: #ff5b71;
+        }
+
+        /* =====================================================
+           RESPUESTAS DEL JUEGO
+        ===================================================== */
+
+        .tarjeta.correcta {
+            border-color: #35e69a;
+
+            box-shadow:
+                0 0 25px rgba(53,230,154,0.5);
+        }
+
+        .tarjeta.incorrecta {
+            border-color: #ff4f69;
+
+            animation: mover 0.25s linear;
+        }
+
+        @keyframes mover {
+
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            50% {
+                transform: translateX(8px);
+            }
+
+            75% {
+                transform: translateX(-8px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+
+        }
+
+        /* =====================================================
+           INFORMACIÓN
+        ===================================================== */
+
+        .aviso {
+            margin-top: 25px;
+
+            padding: 15px;
+
+            border-radius: 15px;
+
+            background: rgba(255,255,255,0.05);
+
+            color: #aaa;
+
+            line-height: 1.5;
+
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+
+            margin-top: 30px;
+
+            color: #8e8399;
+
+            font-size: 0.9rem;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 850px) {
+
+            header h1 {
+                font-size: 2.3rem;
+            }
+
+            .grid-cantantes {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 550px) {
+
+            .contenedor {
+                width: 92%;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .grid-cantantes {
+                grid-template-columns: 1fr;
+            }
+
+            .temporizador {
+                font-size: 4.5rem;
+            }
+
+            header h1 {
+                font-size: 1.9rem;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="contenedor">
+
+    <!-- =====================================================
+         ENCABEZADO
+    ====================================================== -->
+
+    <header>
+
+        <h1>
+            🎧 El sonido de las cantantes urbanas
+        </h1>
+
+        <p>
+            Aprende a reconocer a tus cantantes favoritas por su voz
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         MENÚ
+    ====================================================== -->
+
+    <nav class="menu">
+
+        <button
+            id="botonEntrenamiento"
+            class="boton-menu activo"
+            onclick="mostrarPantalla('entrenamiento')">
+
+            🎵 Entrenamiento
+
+        </button>
+
+
+        <button
+            id="botonJuego"
+            class="boton-menu"
+            onclick="mostrarPantalla('juego')">
+
+            🎮 Desafío
+        </button>
+
+    </nav>
+
+
+    <!-- =====================================================
+         MODO 1
+         ENTRENAMIENTO
+    ====================================================== -->
+
+    <section
+        id="entrenamiento"
+        class="pantalla activa">
+
+        <div class="panel">
+
+            <h2>
+                🎵 Modo 1: Entrenamiento
+            </h2>
+
+            <p class="descripcion">
+
+                Haz clic en una imagen para escuchar
+                el audio asociado a cada cantante.
+                Usa esta etapa para aprender las asociaciones.
+
+            </p>
+
+
+            <div
+                id="gridEntrenamiento"
+                class="grid-cantantes">
+            </div>
+
+
+            <div class="controles">
+
+                <button
+                    class="boton"
+                    onclick="detenerAudio()">
+
+                    ⏹ Detener audio
+
+                </button>
+
+            </div>
+
+
+            <div class="aviso">
+
+                💡 En las carpetas <b>imagenes</b> y <b>audio</b>
+                debes colocar los archivos correspondientes
+                a cada cantante.
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         MODO 2
+         JUEGO
+    ====================================================== -->
+
+    <section
+        id="juego"
+        class="pantalla">
+
+        <div class="panel">
+
+            <h2>
+                🎮 Modo 2: ¿Quién está sonando?
+            </h2>
+
+            <p class="descripcion">
+
+                Escucha el audio y selecciona la imagen
+                de la cantante correcta antes de que
+                termine el tiempo.
+
+            </p>
+
+
+            <!-- TEMPORIZADOR -->
+
+            <div
+                id="temporizador"
+                class="temporizador">
+
+                10
+
+            </div>
+
+
+            <!-- MARCADOR -->
+
+            <div
+                id="marcador"
+                class="marcador">
+
+                Aciertos: 0 |
+                Errores: 0
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="controles">
+
+                <button
+                    id="botonNuevo"
+                    class="boton boton-principal"
+                    onclick="nuevoDesafio()">
+
+                    ▶ Nuevo desafío
+
+                </button>
+
+
+                <button
+                    id="botonRepetir"
+                    class="boton"
+                    onclick="repetirAudio()"
+                    disabled>
+
+                    🔊 Repetir audio
+
+                </button>
+
+            </div>
+
+
+            <!-- MENSAJE -->
+
+            <div
+                id="mensaje"
+                class="mensaje">
+
+                Pulsa "Nuevo desafío" para comenzar.
+
+            </div>
+
+
+            <!-- TARJETAS -->
+
+            <div
+                id="gridJuego"
+                class="grid-cantantes">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+
+        Proyecto educativo:
+        <b>El sonido de las cantantes urbanas</b>
+
+    </footer>
+
+</div>
+
+
+
+<script>
+
+/* ============================================================
+   DATOS DE LAS CANTANTES
+============================================================ */
+
+const cantantes = [
+
+    {
+        id: "karolg",
+        nombre: "Karol G",
+        imagen: "imagenes/karolg.jpg",
+        audio: "audio/karolg.mp3"
+    },
+
+    {
+        id: "rosalia",
+        nombre: "Rosalía",
+        imagen: "imagenes/rosalia.jpg",
+        audio: "audio/rosalia.mp3"
+    },
+
+    {
+        id: "kaliuchis",
+        nombre: "Kali Uchis",
+        imagen: "imagenes/kaliuchis.jpg",
+        audio: "audio/kaliuchis.mp3"
+    },
+
+    {
+        id: "shakira",
+        nombre: "Shakira",
+        imagen: "imagenes/shakira.jpg",
+        audio: "audio/shakira.mp3"
+    },
+
+    {
+        id: "nickinicole",
+        nombre: "Nicki Nicole",
+        imagen: "imagenes/nickinicole.jpg",
+        audio: "audio/nickinicole.mp3"
+    },
+
+    {
+        id: "tini",
+        nombre: "TINI",
+        imagen: "imagenes/tini.jpg",
+        audio: "audio/tini.mp3"
+    }
+
+];
+
+
+/* ============================================================
+   VARIABLES DEL JUEGO
+============================================================ */
+
+let audioActual = null;
+
+let cantanteCorrecta = null;
+
+let tiempo = 10;
+
+let intervalo = null;
+
+let juegoBloqueado = true;
+
+let aciertos = 0;
+
+let errores = 0;
+
+
+/* ============================================================
+   CREAR TARJETAS
+============================================================ */
+
+function crearTarjeta(cantante, modo) {
+
+    const tarjeta = document.createElement("div");
+
+    tarjeta.className = "tarjeta";
+
+    tarjeta.dataset.id = cantante.id;
+
+
+    tarjeta.innerHTML = `
+
+        <img
+            src="${cantante.imagen}"
+            alt="Imagen de ${cantante.nombre}"
+            onerror="imagenNoEncontrada(this)"
+        >
+
+        <div class="informacion">
+
+            <h3>
+                ${cantante.nombre}
+            </h3>
+
+            <p>
+                ${
+                    modo === "entrenamiento"
+                    ? "▶ Haz clic para escuchar"
+                    : "👆 Seleccionar"
+                }
+            </p>
+
+        </div>
+
+    `;
+
+
+    if (modo === "entrenamiento") {
+
+        tarjeta.addEventListener(
+            "click",
+            function() {
+
+                reproducirCantante(cantante);
+
+            }
+        );
+
+    }
+
+
+    if (modo === "juego") {
+
+        tarjeta.addEventListener(
+            "click",
+            function() {
+
+                comprobarRespuesta(
+                    cantante,
+                    tarjeta
+                );
+
+            }
+        );
+
+    }
+
+
+    return tarjeta;
+}
+
+
+/* ============================================================
+   IMAGEN POR DEFECTO SI NO EXISTE
+============================================================ */
+
+function imagenNoEncontrada(imagen) {
+
+    imagen.src =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(`
+
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 800 600">
+
+                <rect
+                    width="800"
+                    height="600"
+                    fill="#2c1b3f"/>
+
+                <text
+                    x="400"
+                    y="280"
+                    fill="white"
+                    font-size="45"
+                    text-anchor="middle"
+                    font-family="Arial">
+
+                    Imagen
+
+                </text>
+
+                <text
+                    x="400"
+                    y="340"
+                    fill="#bbb"
+                    font-size="28"
+                    text-anchor="middle"
+                    font-family="Arial">
+
+                    No encontrada
+
+                </text>
+
+            </svg>
+
+        `);
+
+}
+
+
+/* ============================================================
+   MOSTRAR LAS TARJETAS DE ENTRENAMIENTO
+============================================================ */
+
+function cargarEntrenamiento() {
+
+    const contenedor =
+        document.getElementById(
+            "gridEntrenamiento"
+        );
+
+    contenedor.innerHTML = "";
+
+
+    cantantes.forEach(
+        function(cantante) {
+
+            const tarjeta =
+                crearTarjeta(
+                    cantante,
+                    "entrenamiento"
+                );
+
+            contenedor.appendChild(tarjeta);
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   MOSTRAR LAS TARJETAS DEL JUEGO
+============================================================ */
+
+function cargarJuego() {
+
+    const contenedor =
+        document.getElementById(
+            "gridJuego"
+        );
+
+    contenedor.innerHTML = "";
+
+
+    const lista =
+        [...cantantes];
+
+
+    mezclarArray(lista);
+
+
+    lista.forEach(
+        function(cantante) {
+
+            const tarjeta =
+                crearTarjeta(
+                    cantante,
+                    "juego"
+                );
+
+            contenedor.appendChild(tarjeta);
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   MEZCLAR ARRAY
+============================================================ */
+
+function mezclarArray(array) {
+
+    for (
+        let i = array.length - 1;
+        i > 0;
+        i--
+    ) {
+
+        const j =
+            Math.floor(
+                Math.random() * (i + 1)
+            );
+
+
+        [
+            array[i],
+            array[j]
+        ] =
+        [
+            array[j],
+            array[i]
+        ];
+
+    }
+
+}
+
+
+/* ============================================================
+   REPRODUCIR CANTANTE
+============================================================ */
+
+function reproducirCantante(cantante) {
+
+    detenerAudio();
+
+
+    audioActual =
+        new Audio(
+            cantante.audio
+        );
+
+
+    audioActual.play()
+        .catch(
+            function() {
+
+                mostrarMensaje(
+                    "⚠️ No se pudo reproducir el audio. Revisa que el archivo exista.",
+                    "incorrecto"
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(".tarjeta")
+        .forEach(
+            function(tarjeta) {
+
+                tarjeta.classList.remove(
+                    "reproduciendo"
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            `[data-id="${cantante.id}"]`
+        )
+        .forEach(
+            function(tarjeta) {
+
+                tarjeta.classList.add(
+                    "reproduciendo"
+                );
+
+            }
+        );
+
+
+    if (audioActual) {
+
+        audioActual.addEventListener(
+            "ended",
+            function() {
+
+                document
+                    .querySelectorAll(".tarjeta")
+                    .forEach(
+                        function(tarjeta) {
+
+                            tarjeta.classList.remove(
+                                "reproduciendo"
+                            );
+
+                        }
+                    );
+
+            }
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   DETENER AUDIO
+============================================================ */
+
+function detenerAudio() {
+
+    if (audioActual) {
+
+        audioActual.pause();
+
+        audioActual.currentTime = 0;
+
+        audioActual = null;
+
+    }
+
+
+    document
+        .querySelectorAll(".tarjeta")
+        .forEach(
+            function(tarjeta) {
+
+                tarjeta.classList.remove(
+                    "reproduciendo"
+                );
+
+            }
+        );
+
+}
+
+
+/* ============================================================
+   CAMBIAR DE PANTALLA
+============================================================ */
+
+function mostrarPantalla(nombre) {
+
+    detenerAudio();
+
+    detenerTemporizador();
+
+
+    document
+        .querySelectorAll(".pantalla")
+        .forEach(
+            function(pantalla) {
+
+                pantalla.classList.remove(
+                    "activa"
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById(nombre)
+        .classList.add("activa");
+
+
+    document
+        .getElementById("botonEntrenamiento")
+        .classList.remove("activo");
+
+
+    document
+        .getElementById("botonJuego")
+        .classList.remove("activo");
+
+
+    if (nombre === "entrenamiento") {
+
+        document
+            .getElementById(
+                "botonEntrenamiento"
+            )
+            .classList.add("activo");
+
+    }
+
+
+    if (nombre === "juego") {
+
+        document
+            .getElementById(
+                "botonJuego"
+            )
+            .classList.add("activo");
+
+        cargarJuego();
+
+    }
+
+}
+
+
+/* ============================================================
+   NUEVO DESAFÍO
+============================================================ */
+
+function nuevoDesafio() {
+
+    detenerAudio();
+
+    detenerTemporizador();
+
+
+    juegoBloqueado = false;
+
+
+    tiempo = 10;
+
+
+    actualizarTemporizador();
+
+
+    quitarEstados();
+
+
+    cantanteCorrecta =
+        cantantes[
+            Math.floor(
+                Math.random() *
+                cantantes.length
+            )
+        ];
+
+
+    mostrarMensaje(
+        "🎧 Escucha atentamente y elige la imagen correcta.",
+        ""
+    );
+
+
+    document
+        .getElementById(
+            "botonNuevo"
+        )
+        .disabled = true;
+
+
+    document
+        .getElementById(
+            "botonRepetir"
+        )
+        .disabled = false;
+
+
+    audioActual =
+        new Audio(
+            cantanteCorrecta.audio
+        );
+
+
+    audioActual.play()
+        .catch(
+            function() {
+
+                mostrarMensaje(
+                    "⚠️ No se pudo reproducir el audio. Revisa el archivo.",
+                    "incorrecto"
+                );
+
+            }
+        );
+
+
+    iniciarTemporizador();
+
+}
+
+
+/* ============================================================
+   REPETIR AUDIO
+============================================================ */
+
+function repetirAudio() {
+
+    if (
+        !cantanteCorrecta ||
+        juegoBloqueado
+    ) {
+
+        return;
+
+    }
+
+
+    detenerAudio();
+
+
+    audioActual =
+        new Audio(
+            cantanteCorrecta.audio
+        );
+
+
+    audioActual.play()
+        .catch(
+            function() {
+
+                console.log(
+                    "No se pudo reproducir el audio."
+                );
+
+            }
+        );
+
+}
+
+
+/* ============================================================
+   TEMPORIZADOR
+============================================================ */
+
+function iniciarTemporizador() {
+
+    intervalo =
+        setInterval(
+            function() {
+
+                tiempo--;
+
+                actualizarTemporizador();
+
+
+                if (tiempo <= 0) {
+
+                    detenerTemporizador();
+
+                    tiempoAgotado();
+
+                }
+
+            },
+            1000
+        );
+
+}
+
+
+/* ============================================================
+   DETENER TEMPORIZADOR
+============================================================ */
+
+function detenerTemporizador() {
+
+    if (intervalo) {
+
+        clearInterval(intervalo);
+
+        intervalo = null;
+
+    }
+
+}
+
+
+/* ============================================================
+   ACTUALIZAR TEMPORIZADOR
+============================================================ */
+
+function actualizarTemporizador() {
+
+    const elemento =
+        document.getElementById(
+            "temporizador"
+        );
+
+
+    elemento.textContent = tiempo;
+
+
+    elemento.classList.remove(
+        "warning",
+        "peligro"
+    );
+
+
+    if (tiempo <= 5) {
+
+        elemento.classList.add(
+            "warning"
+        );
+
+    }
+
+
+    if (tiempo <= 3) {
+
+        elemento.classList.remove(
+            "warning"
+        );
+
+        elemento.classList.add(
+            "peligro"
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   COMPROBAR RESPUESTA
+============================================================ */
+
+function comprobarRespuesta(
+    cantante,
+    tarjeta
+) {
+
+    if (juegoBloqueado) {
+
+        return;
+
+    }
+
+
+    juegoBloqueado = true;
+
+
+    detenerTemporizador();
+
+    detenerAudio();
+
+
+    document
+        .getElementById(
+            "botonNuevo"
+        )
+        .disabled = false;
+
+
+    document
+        .getElementById(
+            "botonRepetir"
+        )
+        .disabled = true;
+
+
+    if (
+        cantante.id ===
+        cantanteCorrecta.id
+    ) {
+
+        aciertos++;
+
+
+        tarjeta.classList.add(
+            "correcta"
+        );
+
+
+        mostrarMensaje(
+            "🎉 ¡MUY BIEN! ¡Respuesta correcta!",
+            "correcto"
+        );
+
+
+        sonidoCorrecto();
+
+    }
+
+    else {
+
+        errores++;
+
+
+        tarjeta.classList.add(
+            "incorrecta"
+        );
+
+
+        const tarjetaCorrecta =
+            document.querySelector(
+                `#gridJuego [data-id="${cantanteCorrecta.id}"]`
+            );
+
+
+        if (tarjetaCorrecta) {
+
+            tarjetaCorrecta.classList.add(
+                "correcta"
+            );
+
+        }
+
+
+        mostrarMensaje(
+            "❌ Incorrecto. La respuesta era " +
+            cantanteCorrecta.nombre +
+            ".",
+            "incorrecto"
+        );
+
+
+        sonidoIncorrecto();
+
+    }
+
+
+    actualizarMarcador();
+
+}
+
+
+/* ============================================================
+   TIEMPO AGOTADO
+============================================================ */
+
+function tiempoAgotado() {
+
+    if (juegoBloqueado) {
+
+        return;
+
+    }
+
+
+    juegoBloqueado = true;
+
+
+    detenerAudio();
+
+
+    errores++;
+
+
+    document
+        .getElementById(
+            "botonNuevo"
+        )
+        .disabled = false;
+
+
+    document
+        .getElementById(
+            "botonRepetir"
+        )
+        .disabled = true;
+
+
+    const tarjetaCorrecta =
+        document.querySelector(
+            `#gridJuego [data-id="${cantanteCorrecta.id}"]`
+        );
+
+
+    if (tarjetaCorrecta) {
+
+        tarjetaCorrecta.classList.add(
+            "correcta"
+        );
+
+    }
+
+
+    mostrarMensaje(
+        "⏰ ¡Tiempo agotado! Era " +
+        cantanteCorrecta.nombre +
+        ".",
+        "incorrecto"
+    );
+
+
+    sonidoIncorrecto();
+
+
+    actualizarMarcador();
+
+}
+
+
+/* ============================================================
+   QUITAR ESTADOS
+============================================================ */
+
+function quitarEstados() {
+
+    document
+        .querySelectorAll(
+            "#gridJuego .tarjeta"
+        )
+        .forEach(
+            function(tarjeta) {
+
+                tarjeta.classList.remove(
+                    "correcta",
+                    "incorrecta",
+                    "reproduciendo"
+                );
+
+            }
+        );
+
+}
+
+
+/* ============================================================
+   MARCADOR
+============================================================ */
+
+function actualizarMarcador() {
+
+    document
+        .getElementById(
+            "marcador"
+        )
+        .textContent =
+
+        "Aciertos: " +
+        aciertos +
+        " | Errores: " +
+        errores;
+
+}
+
+
+/* ============================================================
+   MENSAJES
+============================================================ */
+
+function mostrarMensaje(
+    texto,
+    tipo
+) {
+
+    const mensaje =
+        document.getElementById(
+            "mensaje"
+        );
+
+
+    mensaje.textContent = texto;
+
+
+    mensaje.classList.remove(
+        "correcto",
+        "incorrecto"
+    );
+
+
+    if (tipo) {
+
+        mensaje.classList.add(
+            tipo
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   FEEDBACK SONORO POSITIVO
+============================================================ */
+
+let contextoAudio = null;
+
+
+function obtenerContextoAudio() {
+
+    if (!contextoAudio) {
+
+        contextoAudio =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+
+    return contextoAudio;
+
+}
+
+
+function crearTono(
+    frecuencia,
+    duracion,
+    retraso = 0
+) {
+
+    const contexto =
+        obtenerContextoAudio();
+
+
+    const oscilador =
+        contexto.createOscillator();
+
+
+    const ganancia =
+        contexto.createGain();
+
+
+    oscilador.type = "sine";
+
+
+    oscilador.frequency.value =
+        frecuencia;
+
+
+    ganancia.gain.setValueAtTime(
+        0,
+        contexto.currentTime +
+        retraso
+    );
+
+
+    ganancia.gain.linearRampToValueAtTime(
+        0.12,
+        contexto.currentTime +
+        retraso +
+        0.02
+    );
+
+
+    ganancia.gain.exponentialRampToValueAtTime(
+        0.001,
+        contexto.currentTime +
+        retraso +
+        duracion
+    );
+
+
+    oscilador.connect(
+        ganancia
+    );
+
+
+    ganancia.connect(
+        contexto.destination
+    );
+
+
+    oscilador.start(
+        contexto.currentTime +
+        retraso
+    );
+
+
+    oscilador.stop(
+        contexto.currentTime +
+        retraso +
+        duracion
+    );
+
+}
+
+
+/* ============================================================
+   SONIDO CORRECTO
+============================================================ */
+
+function sonidoCorrecto() {
+
+    crearTono(
+        660,
+        0.15
+    );
+
+
+    crearTono(
+        880,
+        0.20,
+        0.15
+    );
+
+}
+
+
+/* ============================================================
+   SONIDO INCORRECTO
+============================================================ */
+
+function sonidoIncorrecto() {
+
+    crearTono(
+        180,
+        0.20
+    );
+
+
+    crearTono(
+        120,
+        0.25,
+        0.18
+    );
+
+}
+
+
+/* ============================================================
+   INICIAR PROGRAMA
+============================================================ */
+
+cargarEntrenamiento();
+
+cargarJuego();
+
+actualizarMarcador();
+
+</script>
+
+</body>
+</html>
+```
