@@ -29,3 +29,7 @@ Antonia Caroca
 El código y los archivos del repositorio permiten revisar la implementación.
 ## Portafolio
 [Ver portafolio](https://2605-ac.github.io/Portafolio/)
+
+## Video demostrativo
+
+[Ver demostración de Instrumentos de Juego](https://youtube.com/shorts/wXZVLnrdg3w?si=Jq8MNux1jOOdUADt)
